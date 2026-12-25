@@ -103,12 +103,6 @@ rules, and biome composition in order, generates, validates on several
 seeds, and checks new recipes visually in the catalog. If the agent cannot
 view images, it is instructed to say so and ask for a screenshot.
 
-## Library boundary
-
-Painted Realm draws the world and answers questions about it. NPCs, dialog,
-shops, combat, inventory, and save data belong to the project using the
-library, not to the library itself.
-
 ## Repository structure
 
 ```text
