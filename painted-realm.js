@@ -368,7 +368,7 @@ function generateObjects(seedValue){
   list.push({type:'fence',x:330,y:1280,x2:760,y2:1245,s:1,r:0});
   list.push({type:'fence',x:1620,y:560,x2:2050,y2:520,s:1,r:0});
   list.push({type:'windmill',x:400,y:470,s:.92,r:110,seed:seedValue+31});
-  list.push({type:'well',x:1080,y:920,s:.95,r:70,seed:seedValue+37});
+  list.push({type:'well',x:940,y:1020,s:.95,r:70,seed:seedValue+37});
   list.push({type:'campfire',x:900,y:1460,s:1,r:52,seed:seedValue+41});
   list.push({type:'scarecrow',x:420,y:1080,s:1,r:30,seed:seedValue+43});
   list.push({type:'haybale',x:580,y:1180,s:1,r:52,seed:seedValue+47});
@@ -389,7 +389,7 @@ function validateWorld(data){
   const objs=data.objects||[], pts=data.pathPts||[];
   const pd=data.pond||pond, hp=data.housePos||housePos;
   const spawn=data.spawn||[1250,1400];
-  const solid=objs.filter(o=>['tree','pine','bush','rock','lamp','crate','barrel'].includes(o.type));
+  const solid=objs.filter(o=>['tree','pine','bush','rock','lamp','crate','barrel','well','windmill','campfire','scarecrow','haybale','fruittree'].includes(o.type));
   const minRoad=o=>{let m=1e9;for(const q of pts){const d=Math.hypot(o.x-q[0],o.y-q[1]);if(d<m)m=d;}return m;};
   const onRoad=solid.filter(o=>minRoad(o)<=82).length;
   const inPond=solid.filter(o=>((o.x-pd.x)/(pd.rx*1.02))**2+((o.y-pd.y)/(pd.ry*1.02))**2<1).length;
