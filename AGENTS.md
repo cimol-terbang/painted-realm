@@ -6,14 +6,14 @@ You are an AI agent using Painted Realm, a painterly map library. Follow this wo
 
 1. `docs/style-bible.md` - the look. Do not invent your own palette or style.
 2. `docs/recipes.md` - the exact functions that exist. Never call a function
-   that is not listed there or in `painterly-library.js`.
+   that is not listed there or in `painted-realm.js`.
 3. `docs/rules.md` - placement, road, continuity, and product rules. These
    came from real failures. Do not relearn them.
 4. `docs/biomes.md` - how all ten biome maps are composed.
 
 ## Workflow
 
-1. Load `painterly-library.js` before your own code. It defines globals:
+1. Load `painted-realm.js` before your own code. It defines globals:
    `PAL`, `WORLD`, `DRAW`, the recipe functions, and shared state
    (`seed`, `R`, `ground`, `objects`, `pathPts`, `pond`, `housePos`, `time`).
 2. Set `R = mulberry(seed)` before generating anything seeded.

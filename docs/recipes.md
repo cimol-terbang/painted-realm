@@ -1,6 +1,6 @@
 # Recipes
 
-Every function in `painterly-library.js`. If it is not listed here, it does
+Every function in `painted-realm.js`. If it is not listed here, it does
 not exist. Do not invent calls.
 
 ## State and constants

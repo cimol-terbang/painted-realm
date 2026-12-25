@@ -21,7 +21,7 @@ Use the library in a page:
 
 ```html
 <canvas id="game" width="1280" height="800"></canvas>
-<script src="painterly-library.js"></script>
+<script src="painted-realm.js"></script>
 <script>
   const ctx = document.getElementById('game').getContext('2d');
 
@@ -113,7 +113,7 @@ library, not to the library itself.
 
 ```text
 AGENTS.md                 entry point and required workflow for AI agents
-painterly-library.js      palette, recipes, placement, validators
+painted-realm.js      palette, recipes, placement, validators
 catalog.html              visual catalog of every recipe, seed variations
 docs/
   style-bible.md          palette, light, rendering rules
