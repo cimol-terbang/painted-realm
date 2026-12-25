@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painted Realm - Minimal Example</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#5f7f4c;touch-action:none}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="../painterly-library.js"></script>
+<script>
+"use strict";
+// Smallest working scene: generate a village world and pan around it.
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0;
+function resize(){ VW = cv.width = innerWidth; VH = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+const worldSeed = 28110;
+R = mulberry(worldSeed);
+makeGround();                          // paints ground, sets pathPts
+objects = generateObjects(worldSeed);  // placed props with clearance rules
+
+const report = validateWorld({objects, pathPts, pond, housePos, spawn:[1250,1400]});
+console.log(report.map(r => r.name + ': ' + (r.ok ? 'PASS' : 'FAIL')).join('\n'));
+
+let cam = {x: 700, y: 500}, drag = null;
+cv.addEventListener('pointerdown', e => drag = {x: e.clientX, y: e.clientY});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.x = Math.max(0, Math.min(WORLD.w - VW, cam.x - (e.clientX - drag.x)));
+  cam.y = Math.max(0, Math.min(WORLD.h - VH, cam.y - (e.clientY - drag.y)));
+  drag = {x: e.clientX, y: e.clientY};
+});
+addEventListener('pointerup', () => drag = null);
+
+function frame(now){
+  time = now / 1000;
+  ctx.fillStyle = PAL.grassD; ctx.fillRect(0, 0, VW, VH);
+  ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+  ctx.drawImage(ground, 0, 0);
+  objects.slice().sort((a, b) => a.y - b.y).forEach(o => DRAW[o.type](ctx, o));
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

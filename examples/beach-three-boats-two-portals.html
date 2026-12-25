@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beach - Three Boats, Two Portals</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#5f7f4c;touch-action:none}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="../painterly-library.js"></script>
+<script>
+"use strict";
+// Prompt test: a beach with exactly three boats and two portals,
+// one on the left edge and one at the bottom. Drag to pan.
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0;
+function resize(){ VW = cv.width = innerWidth; VH = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+const worldSeed = 4242;
+R = mulberry(worldSeed);
+ground = document.createElement('canvas');
+ground.width = WORLD.w; ground.height = WORLD.h;
+const g = ground.getContext('2d');
+paintBeachGround(g, WORLD.w, WORLD.h, worldSeed);
+// entrance road from the left portal toward the hut and sand
+paintRoad(g, [[[40,850],[420,884],[780,826],[1120,902]]], 126, worldSeed + 31);
+// path from the bottom portal joining the entrance road
+paintRoad(g, [[[700,1740],[716,1400],[760,1080],[820,900]]], 110, worldSeed + 47);
+
+const shore = y => beachShoreX(y, WORLD.h, WORLD.w * .52);
+objects = [
+  {type:'hut', x:520, y:790, s:1.55, r:0, seed:worldSeed},
+  {type:'dock', x:shore(1010) + WORLD.w*.19 - 190, y:1010, w:560, d:92, r:0},
+  // exactly three boats, all on the sea
+  {type:'boat', x:shore(520) + WORLD.w*.19 + 300, y:560, s:1.35, r:60},
+  {type:'boat', x:shore(900) + WORLD.w*.19 + 520, y:920, s:1.7, r:60},
+  {type:'boat', x:shore(1330) + WORLD.w*.19 + 260, y:1370, s:1.15, r:60},
+];
+for (let i = 0; i < 22; i++){
+  const y = rr(220, WORLD.h - 160), x = rr(220, shore(y) + 100);
+  if (Math.hypot(x - 520, y - 790) < 360) continue;
+  if (Math.hypot(x - 170, y - 850) < 260) continue;
+  if (Math.hypot(x - 700, y - 1560) < 280) continue;
+  objects.push({type:'palm', x, y, s:rr(96,150), r:17, seed:Math.floor(rr(1,999999))});
+}
+for (let i = 0; i < 10; i++){
+  const y = rr(220, WORLD.h - 140);
+  objects.push({type:'rock', x:shore(y) + rr(70,330), y, s:rr(34,62), r:36, seed:Math.floor(rr(1,999999))});
+  objects.push({type:'shells', x:shore(y) + rr(90,300), y:rr(240,WORLD.h-180), s:1.3, r:0, seed:Math.floor(rr(1,999999))});
+}
+// two portals: left edge and bottom edge, each on its road
+const portals = [
+  {x:170, y:850, label:'Village'},
+  {x:700, y:1560, label:'Dungeon'},
+];
+
+let cam = {x:0, y:420}, drag = null;
+cv.addEventListener('pointerdown', e => drag = {x:e.clientX, y:e.clientY});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.x = Math.max(0, Math.min(WORLD.w - VW, cam.x - (e.clientX - drag.x)));
+  cam.y = Math.max(0, Math.min(WORLD.h - VH, cam.y - (e.clientY - drag.y)));
+  drag = {x:e.clientX, y:e.clientY};
+});
+addEventListener('pointerup', () => drag = null);
+
+function frame(now){
+  time = now / 1000;
+  ctx.fillStyle = PAL.grassD; ctx.fillRect(0, 0, VW, VH);
+  ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+  ctx.drawImage(ground, 0, 0);
+  const drawables = objects.map(o => ({y:o.y, f:() => DRAW[o.type](ctx, o)}));
+  for (const p of portals) drawables.push({y:p.y, f:() => {
+    drawPortal(ctx, p.x, p.y, time);
+    ctx.fillStyle = '#f4ecd8'; ctx.font = '700 26px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.label, p.x, p.y - 224);
+  }});
+  drawables.sort((a,b) => a.y - b.y).forEach(d => d.f());
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
